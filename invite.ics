@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//gowtham-naga-shristi//invite//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:gowtham-naga-shristi-reception-20261205@darshreddy.github.io
+DTSTAMP:20261130T000000Z
+DTSTART:20261205T130000Z
+DTEND:20261205T163000Z
+SUMMARY:Gowtham & Naga Shristi — Wedding Reception
+LOCATION:Sri Nandini Palace\, Kumbarahalli\, Kolar\, Karnataka 563103
+DESCRIPTION:Wedding reception of Gowtham & Naga Shristi.\nDirections: https://maps.app.goo.gl/wuAxvMGbRPro1Bzj8
+URL:https://darshreddy.github.io/gowtham-naga-shristi/
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Gowtham & Naga Shristi — Wedding Reception
+END:VALARM
+END:VEVENT
+END:VCALENDAR
