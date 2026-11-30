@@ -124,11 +124,11 @@
   .pillar{position:absolute;top:44px;width:62px;height:330px}
   .pillar.l{left:-12px}
   .pillar.r{right:-12px;transform:scaleX(-1)}
-  .info-inner{padding:0 62px}
+  .info-inner{padding:0 clamp(50px,15vw,62px)}
   .info .sub{font:700 16px/1.45 var(--f-serif);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin:6px 0 0;text-wrap:balance}
   .time{font:400 20px/1 var(--f-serif);margin:24px 0 0}
-  .dateline{display:flex;align-items:center;justify-content:center;gap:16px;margin:22px 0 0}
-  .dateline span{font:400 12px/1 var(--f-serif);text-transform:uppercase;letter-spacing:.3px}
+  .dateline{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.6vw,16px);margin:22px 0 0}
+  .dateline span{font:400 clamp(11px,3.1vw,12px)/1 var(--f-serif);text-transform:uppercase;letter-spacing:.3px}
   .dateline i{width:1.5px;height:32px;background:var(--gold)}
   .dateline b{font:400 30px/1 var(--f-serif)}
   .year{font:400 18px/1 var(--f-serif);margin:22px 0 0}
