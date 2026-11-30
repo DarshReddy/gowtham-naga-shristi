@@ -518,7 +518,7 @@
 (() => {
   // Google Apps Script web app URL (see backend/Code.gs). Empty = guestbook not connected yet.
   const API_URL = '';
-  const SONG_URL = 'music/song.mp3';
+  const SONG_URL = 'https://cdn.chungdoi.com/music/ordinary-alex-warren.mp3';
   const EVENT_START = Date.UTC(2026, 11, 5, 13, 0, 0); // 6:30 PM IST
   const EVENT_END = Date.UTC(2026, 11, 5, 17, 30, 0);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -544,13 +544,14 @@
   /* ---------- music ---------- */
   const song = $('song');
   const musicBtn = $('music');
-  let songReady = false;
-  fetch(SONG_URL, { method: 'HEAD' }).then((r) => {
-    if (!r.ok) return;
-    songReady = true;
+  let songReady = Boolean(SONG_URL);
+  if (songReady) {
+    // Streams from ChungDoi's copy; the button shows only once the browser can read the file.
+    song.addEventListener('loadedmetadata', () => { musicBtn.hidden = false; }, { once: true });
+    song.addEventListener('error', () => { songReady = false; musicBtn.hidden = true; });
+    song.preload = 'metadata';
     song.src = SONG_URL;
-    musicBtn.hidden = false;
-  }).catch(() => {});
+  }
   function setPlaying(on) {
     musicBtn.classList.toggle('playing', on);
     musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
