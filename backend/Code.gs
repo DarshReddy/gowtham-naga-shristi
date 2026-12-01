@@ -15,6 +15,10 @@
 // was made from inside the sheet (Extensions → Apps Script); a standalone script needs the ID.
 const SHEET_ID = '';
 
+// Times go into the sheet as text in this zone, with the offset written out
+// ("2026-12-05 18:30:00 +05:30"). A Date cell came back 8 hours off on the first deploy.
+const TIME_ZONE = 'Asia/Kolkata';
+
 const MAX_NAME = 60;
 const MAX_WISH = 1000;
 const MAX_LIST = 500;
@@ -32,7 +36,7 @@ function doGet(e) {
   const wishes = rows
     .filter(function (r) { return r[1] && r[2] && !String(r[3]).trim(); })
     .map(function (r) {
-      return { t: r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]) || 0, name: String(r[1]), wish: String(r[2]) };
+      return { t: millis_(r[0]), name: String(r[1]), wish: String(r[2]) };
     })
     .sort(function (a, b) { return b.t - a.t; })
     .slice(0, MAX_LIST);
@@ -62,14 +66,14 @@ function doPost(e) {
       if (!wish) return json_({ ok: false, error: 'wish' });
       const sh = sheet_('Wishes', WISH_HEADERS);
       if (isRepeat_(sh, name, wish)) return json_({ ok: true });
-      sh.appendRow([new Date(), text_(name), text_(wish), '']);
+      sh.appendRow([stamp_(), text_(name), text_(wish), '']);
       return json_({ ok: true });
     }
 
     if (body.type === 'rsvp') {
       const attending = body.attending === 'yes' ? 'Yes' : body.attending === 'no' ? 'No' : '';
       if (!attending) return json_({ ok: false, error: 'attending' });
-      sheet_('RSVP', RSVP_HEADERS).appendRow([new Date(), text_(name), attending]);
+      sheet_('RSVP', RSVP_HEADERS).appendRow([stamp_(), text_(name), attending]);
       return json_({ ok: true });
     }
 
@@ -98,6 +102,18 @@ function clean_(value, max) {
     .replace(/\r\n?/g, '\n')
     .trim()
     .slice(0, max);
+}
+
+/** Now as text the sheet keeps as is, for example "'2026-12-05 18:30:00 +05:30". */
+function stamp_() {
+  return "'" + Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd HH:mm:ss XXX');
+}
+
+/** Milliseconds for a Time cell: text from stamp_(), or a Date typed in by hand. */
+function millis_(value) {
+  if (value instanceof Date) return value.getTime();
+  const m = String(value).match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2}:\d{2}|Z)$/);
+  return m ? Date.parse(m[1] + 'T' + m[2] + m[3]) || 0 : 0;
 }
 
 /** Stops the sheet from reading guest text as a formula. */
