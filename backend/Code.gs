@@ -1,7 +1,7 @@
 /**
  * Guestbook and RSVP backend for the invite page.
  *
- * Runs as a Google Apps Script web app bound to a Google Sheet.
+ * Runs as a Google Apps Script web app that writes to one Google Sheet (see SHEET_ID).
  * Tab "Wishes": Time | Name | Wish | Hide   (type anything in Hide to take a wish off the page)
  * Tab "RSVP":   Time | Name | Attending
  *
@@ -10,6 +10,10 @@
  *
  * The page sends POST as text/plain so the browser does not send a CORS preflight.
  */
+
+// The sheet's ID, from its URL (/spreadsheets/d/<ID>/edit). Leave it empty only when the script
+// was made from inside the sheet (Extensions → Apps Script); a standalone script needs the ID.
+const SHEET_ID = '';
 
 const MAX_NAME = 60;
 const MAX_WISH = 1000;
@@ -77,7 +81,7 @@ function doPost(e) {
 
 /** Returns the named tab, making it (with a bold header row) if it is missing. */
 function sheet_(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
