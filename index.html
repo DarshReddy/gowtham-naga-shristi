@@ -745,9 +745,17 @@
     li.append(head, p);
     return li;
   }
+  // Wishes sent from this page that the sheet has not returned yet. A refresh that started
+  // before the send finished would otherwise wipe them off the list.
+  const mine = [];
+  let shown = [];
   function render(wishes) {
-    list.replaceChildren(...wishes.map((w) => wishItem(w)));
-    empty.hidden = wishes.length > 0;
+    shown = wishes;
+    for (let i = mine.length - 1; i >= 0; i--) {
+      if (wishes.some((w) => w.name === mine[i].name && w.wish === mine[i].wish)) mine.splice(i, 1);
+    }
+    list.replaceChildren(...mine.map((w) => wishItem(w, w.pending)), ...wishes.map((w) => wishItem(w)));
+    empty.hidden = list.children.length > 0;
     empty.textContent = 'Be the first to send your wishes ♡';
   }
   let loading = false;
@@ -799,17 +807,18 @@
     if (!name) { wishStatus.textContent = 'Please enter your name.'; $('wishName').focus(); return; }
     if (!wish) { wishStatus.textContent = 'Please write your wishes.'; wishText.focus(); return; }
     const body = { type: 'wish', name, wish, website: form.website.value };
-    const temp = wishItem({ t: Date.now(), name, wish }, true);
-    list.prepend(temp); empty.hidden = true;
+    const entry = { t: Date.now(), name, wish, pending: true };
+    mine.unshift(entry); render(shown);
     $('sendBtn').disabled = true; wishStatus.textContent = 'Sending…';
     try {
       await api.send(body);
-      temp.classList.remove('pending');
+      entry.pending = false; render(shown);
       wishText.value = ''; lastSuggestion = '';
       store.set('guestName', name); $('rsvpName').value ||= name;
       wishStatus.textContent = 'Thank you! Your wishes have been sent ♡';
     } catch {
-      temp.remove(); empty.hidden = list.children.length > 0;
+      if (mine.includes(entry)) mine.splice(mine.indexOf(entry), 1);
+      render(shown);
       wishStatus.textContent = 'Could not send. Please check your connection and try again.';
     } finally { $('sendBtn').disabled = false; }
   });
